@@ -1,0 +1,15 @@
+{% extends "finance/base.html" %}
+{% load rc_i18n %}
+{% block title %}{% t "Edit entry" %} · RiderCash{% endblock %}
+{% block content %}
+<h1>{% t "Edit entry" %}</h1>
+<p class="muted">{% t "Changing this entry updates that week's vaults and goals." %}</p>
+<form method="post" class="card stack">{% csrf_token %}
+  {% for field in form %}
+    <label>{% t field.label %} {{ field }}</label>
+    {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  {% endfor %}
+  <div class="actions"><button class="btn primary" type="submit">{% t "Save changes" %}</button>
+    <a class="btn" href="{% url 'home' %}">{% t "Cancel" %}</a></div>
+</form>
+{% endblock %}

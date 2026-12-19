@@ -1,0 +1,52 @@
+{% extends "finance/base.html" %}
+{% load rc_i18n %}
+{% block title %}{% t "History" %} · RiderCash{% endblock %}
+{% block content %}
+<h1>{% t "Your last {count} weeks" count=weeks_count %}</h1>
+
+{% if rows %}
+<div class="grid" style="margin-bottom:6px">
+  <div class="card stat"><div class="label">{% t "Strong weeks" %}</div><div class="value">{{ counts.strong }}</div></div>
+  <div class="card stat"><div class="label">{% t "Steady weeks" %}</div><div class="value">{{ counts.steady }}</div></div>
+  <div class="card stat"><div class="label">{% t "Lean weeks" %}</div><div class="value">{{ counts.lean }}</div></div>
+  <div class="card stat"><div class="label">{% t "Net over period" %}</div><div class="value">Rs. {{ total_net }}</div></div>
+</div>
+
+<div class="card">
+  <div class="row"><h2>{% t "Income vs expenses" %}</h2>
+    <div class="legend"><span><i style="background:var(--brand)"></i>{% t "Income" %}</span><span><i style="background:var(--warn)"></i>{% t "Expenses" %}</span></div></div>
+  <div class="bars" role="img" aria-label="{% t 'Bar chart of income and expenses per week' %}">
+    {% for r in rows %}
+    <div class="col" title="{% ldate r.week 'j M Y' %}: {% t 'income' %} Rs. {{ r.income }}, {% t 'expenses' %} Rs. {{ r.expenses }}">
+      <span class="inc" style="height: {{ r.income_pct }}%"></span>
+      <span class="exp" style="height: {{ r.expense_pct }}%"></span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="muted" style="display:flex;justify-content:space-between">
+    <span>{% ldate first_week "j M" %}</span><span>{% ldate last_week "j M" %}</span>
+  </div>
+</div>
+
+<div class="card" style="overflow-x:auto">
+  <h2>{% t "Week by week" %}</h2>
+  <table class="hist">
+    <thead><tr><th>{% t "Week" %}</th><th class="num">{% t "Income" %}</th><th class="num">{% t "Expenses" %}</th><th class="num">{% t "Net" %}</th><th class="num hide-sm">{% t "vs baseline" %}</th><th>{% t "Status" %}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{% ldate r.week "j M" %}</td>
+        <td class="num">Rs. {{ r.income }}</td>
+        <td class="num">Rs. {{ r.expenses }}</td>
+        <td class="num" style="color: {% if r.net < 0 %}var(--bad){% else %}var(--good){% endif %}">Rs. {{ r.net }}</td>
+        <td class="num hide-sm">{% if r.vs_baseline is not None %}{{ r.vs_baseline|floatformat:0 }}%{% else %}-{% endif %}</td>
+        <td><span class="badge {{ r.state }}">{% t r.state_label %}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card muted">{% t "No weeks recorded yet. Enter your first week on the Pulse page." %}</div>
+{% endif %}
+{% endblock %}

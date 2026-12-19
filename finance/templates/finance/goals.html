@@ -1,0 +1,65 @@
+{% extends "finance/base.html" %}
+{% load rc_i18n %}
+{% block title %}{% t "Goals" %} · RiderCash{% endblock %}
+{% block content %}
+<h1>{% t "Your goals" %}</h1>
+
+<div class="card hero">
+  <div class="muted">{% t "Goals pool available" %}</div>
+  <div class="stat"><span class="value">Rs. {{ pool.balance }}</span></div>
+  <p class="muted" style="margin-bottom:0">{% t "Money from strong weeks lands here. Move part of it into any goal below, or pick another vault as the source." %}</p>
+</div>
+
+<div class="card">
+  <h2>{% t "Add a goal" %}</h2>
+  <form method="post" class="stack">{% csrf_token %}
+    <div class="grid">
+      {% for field in form %}
+        <label>{% t field.label %} {{ field }}
+          {% for e in field.errors %}<span class="errorlist" style="display:block">{{ e }}</span>{% endfor %}
+        </label>
+      {% endfor %}
+    </div>
+    <div class="actions"><button class="btn primary" type="submit">{% t "Add goal" %}</button></div>
+  </form>
+</div>
+
+<h2>{% t "Active goals" %} ({{ active|length }})</h2>
+{% for g in active %}
+<div class="card">
+  <div class="row">
+    <div>
+      <h3>{{ g.name }}</h3>
+      <div class="muted">Rs. {{ g.saved_amount }} {% t "of" %} Rs. {{ g.target_amount }}{% if g.deadline %} · {% t "due" %} {% ldate g.deadline "j M Y" %}{% endif %}</div>
+    </div>
+    <span class="badge open">{{ g.percent }}%</span>
+  </div>
+  <div class="bar-track" style="margin:10px 0"><div class="bar-fill" style="width: {{ g.percent }}%"></div></div>
+  <div class="muted">{% t "Still needed: Rs. {amount}" amount=g.remaining %}</div>
+  <div class="actions">
+    <form method="post" action="{% url 'goal_fund' g.pk %}" class="actions" style="margin:0">{% csrf_token %}
+      <select name="source" style="width:auto">
+        {% for key, label, bal in sources %}<option value="{{ key }}">{% t "From {vault} (Rs. {amount})" vault=label amount=bal %}</option>{% endfor %}
+      </select>
+      <input type="number" step="0.01" min="0.01" name="amount" placeholder="{% t 'Amount (Rs.)' %}" required style="width:140px">
+      <button class="btn primary small" type="submit">{% t "Add to goal" %}</button>
+    </form>
+    <a class="btn small" href="{% url 'goal_edit' g.pk %}">{% t "Edit" %}</a>
+    <form method="post" action="{% url 'goal_delete' g.pk %}" onsubmit="return confirm('{% t "Remove this goal? Its saved money goes back to the pool." as confirm_text %}{{ confirm_text|escapejs }}')">{% csrf_token %}
+      <button class="btn ghost small" type="submit">{% t "Remove" %}</button></form>
+  </div>
+</div>
+{% empty %}
+<div class="card muted">{% t "No active goals yet. Add one above." %}</div>
+{% endfor %}
+
+{% if completed %}
+<h2>{% t "Completed goals" %}</h2>
+{% for g in completed %}
+<div class="card">
+  <div class="row"><h3>{{ g.name }}</h3><span class="badge resolved">{% t "Completed" %}</span></div>
+  <div class="muted">Rs. {{ g.saved_amount }} {% t "saved" %}{% if g.completed_at %} {% t "on" %} {% ldate g.completed_at "j M Y" %}{% endif %}</div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

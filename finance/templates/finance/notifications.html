@@ -1,0 +1,16 @@
+{% extends "finance/base.html" %}
+{% load rc_i18n %}
+{% block title %}{% t "Alerts" %} · RiderCash{% endblock %}
+{% block content %}
+<div class="row"><h1>{% t "Alerts" %}</h1>
+  {% if items %}<form method="post">{% csrf_token %}<button class="btn small" type="submit">{% t "Mark all read" %}</button></form>{% endif %}
+</div>
+{% for n in items %}
+<div class="card {% if not n.is_read %}nudge{% endif %}">
+  <div>{{ n.message }}</div>
+  <div class="muted">{% ldate n.created_at "j M Y, H:i" %}{% if not n.is_read %} · {% t "new" %}{% endif %}</div>
+</div>
+{% empty %}
+<div class="card muted">{% t "No alerts yet. You will be notified here when a goal is completed." %}</div>
+{% endfor %}
+{% endblock %}

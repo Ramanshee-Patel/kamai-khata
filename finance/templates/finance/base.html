@@ -1,0 +1,236 @@
+{% load rc_i18n %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RiderCash{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f4f6fb; --surface: #ffffff; --ink: #1d2433; --muted: #6b7385; --line: #e3e7f0;
+      --brand: #3b5bdb; --brand-ink: #ffffff; --brand-soft: #e7ecff;
+      --good: #2f9e44; --good-soft: #e6f7ea; --warn: #e8590c; --warn-soft: #fff1e6;
+      --bad: #c92a2a; --bad-soft: #fdecec; --steady-soft: #eef0f4;
+      --radius: 14px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1420; --surface: #171e2e; --ink: #e8ecf5; --muted: #98a2b8; --line: #263049;
+        --brand: #6c8cff; --brand-soft: #1f2a4a; --good-soft: #15301d; --warn-soft: #3a2415;
+        --bad-soft: #3b1818; --steady-soft: #222a3d; --shadow: none;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f1420; --surface: #171e2e; --ink: #e8ecf5; --muted: #98a2b8; --line: #263049;
+      --brand: #6c8cff; --brand-soft: #1f2a4a; --good-soft: #15301d; --warn-soft: #3a2415;
+      --bad-soft: #3b1818; --steady-soft: #222a3d; --shadow: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
+           background: var(--bg); color: var(--ink); line-height: 1.5; }
+    header.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--brand); text-decoration: none; }
+    nav.links { display: flex; gap: 4px; flex-wrap: wrap; }
+    nav.links a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: .95rem; }
+    nav.links a:hover, nav.links a.active { color: var(--brand); background: var(--brand-soft); }
+    main { padding-top: 20px; padding-bottom: 48px; }
+    h1 { font-size: 1.5rem; margin: 4px 0 14px; }
+    h2 { font-size: 1.15rem; margin: 0 0 10px; }
+    h3 { font-size: 1rem; margin: 0 0 8px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 18px; margin: 14px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+    .grid > * { min-width: 0; }
+    .stat .label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    .stat .value { font-size: 1.35rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: .92rem; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+    .badge.strong { background: var(--good-soft); color: var(--good); }
+    .badge.lean { background: var(--warn-soft); color: var(--warn); }
+    .badge.steady { background: var(--steady-soft); color: var(--muted); }
+    .badge.open { background: var(--warn-soft); color: var(--warn); }
+    .badge.resolved { background: var(--good-soft); color: var(--good); }
+    .alert { border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; border: 1px solid transparent; }
+    .alert.gap { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+    .alert.ok { background: var(--good-soft); color: var(--good); }
+    .nudge { border-left: 4px solid var(--brand); }
+    .nudge.lean { border-left-color: var(--warn); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line);
+           background: var(--surface); color: var(--ink); padding: 9px 16px; border-radius: 10px; font: inherit;
+           font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+    .btn.ghost { background: transparent; }
+    .btn.small { padding: 5px 10px; font-size: .85rem; }
+    .btn:hover { filter: brightness(1.05); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    form.stack label { display: block; margin: 10px 0; font-weight: 600; font-size: .92rem; }
+    input, select, textarea { width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--line);
+           border-radius: 10px; font: inherit; background: var(--bg); color: var(--ink); min-width: 0; max-width: 100%; }
+    input[type=checkbox] { width: auto; margin-right: 6px; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+    a { color: var(--brand); }
+    .bucket { display: flex; flex-direction: column; gap: 8px; }
+    .bar-track { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--brand); border-radius: 999px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .hero { background: linear-gradient(135deg, var(--brand), #7048e8); color: #fff; border: none; }
+    .hero .muted { color: rgba(255,255,255,.8); }
+    .hero .stat .label { color: rgba(255,255,255,.75); }
+    .auth { max-width: 380px; margin: 24px auto; }
+    .bars { display: flex; align-items: flex-end; gap: 6px; height: 140px; padding: 8px 0; }
+    .bars .col { flex: 1; display: flex; align-items: flex-end; gap: 2px; height: 100%; min-width: 0; }
+    .bars .col span { flex: 1; border-radius: 4px 4px 0 0; min-height: 2px; }
+    .bars .inc { background: var(--brand); }
+    .bars .exp { background: var(--warn); opacity: .75; }
+    .legend { display: flex; gap: 14px; font-size: .85rem; color: var(--muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+    table.hist { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    table.hist th, table.hist td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    table.hist td.num, table.hist th.num { text-align: right; white-space: nowrap; }
+    .expense-list { list-style: none; padding: 0; margin: 8px 0; }
+    .expense-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .vault-link { text-decoration: none; color: inherit; display: block; }
+    .vault-link:hover { border-color: var(--brand); }
+    .msg { padding: 10px 14px; border-radius: 10px; background: var(--good-soft); color: var(--good); margin: 10px 0; }
+    .msg.error { background: var(--bad-soft); color: var(--bad); }
+    .errorlist { color: var(--bad); list-style: none; padding: 0; margin: 4px 0; font-size: .9rem; }
+    .hide-sm { }
+    @media (max-width: 560px) { .hide-sm { display: none; } table.hist { font-size: .85rem; } table.hist th, table.hist td { padding: 6px 4px; } }
+    @media (max-width: 480px) { .wrap { padding: 0 14px; } h1 { font-size: 1.3rem; } }
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">RiderCash</a>
+    {% if user.is_authenticated %}
+    <nav class="links">
+      <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% t "Pulse" %}</a>
+      <a href="{% url 'history' %}" class="{% if request.resolver_match.url_name == 'history' %}active{% endif %}">{% t "History" %}</a>
+      <a href="{% url 'vaults' %}" class="{% if request.resolver_match.url_name == 'vaults' %}active{% endif %}">{% t "Vaults" %}</a>
+      <a href="{% url 'goals' %}" class="{% if request.resolver_match.url_name == 'goals' %}active{% endif %}">{% t "Goals" %}</a>
+      <a href="{% url 'notifications' %}" class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">{% t "Alerts" %}{% if unread_count %} <span class="badge open">{{ unread_count }}</span>{% endif %}</a>
+      <a href="{% url 'onboarding' %}" class="{% if request.resolver_match.url_name == 'onboarding' %}active{% endif %}">{% t "Profile" %}</a>
+      <form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}
+        <button class="btn ghost small" type="submit">{% t "Log out" %}</button></form>
+    </nav>
+    {% else %}
+    <nav class="links"><a href="{% url 'login' %}">{% t "Log in" %}</a><a href="{% url 'signup' %}">{% t "Sign up" %}</a></nav>
+    {% endif %}
+  </div>
+</header>
+<main class="wrap">
+  {% t "Pause" as lbl_pause %}{% t "Resume" as lbl_resume %}{% t "Replay" as lbl_replay %}
+  {% t "Rs." as spoken_currency %}
+  {% t "Preparing voice…" as lbl_loading %}
+  {% t "Voice needs an internet connection. Please try again." as lbl_error %}
+  <div class="row" style="margin-top:8px">
+    <span></span>
+    <div class="actions" style="margin-top:0">
+      <button class="btn small" type="button" id="rc-read" onclick="readPage()">&#128266; {% t "Read aloud" %}</button>
+      <button class="btn small" type="button" id="rc-pause" onclick="rcPauseResume()" disabled>&#9208; {% t "Pause" %}</button>
+      <button class="btn small" type="button" id="rc-replay" onclick="rcReplay()" disabled>&#8635; {% t "Replay" %}</button>
+    </div>
+  </div>
+  <p id="rc-notice" class="msg error" hidden></p>
+  {% if messages %}{% for m in messages %}<div class="msg {% if m.tags == 'error' %}error{% endif %}">{{ m }}</div>{% endfor %}{% endif %}
+  <div id="page-text">
+  {% block content %}{% endblock %}
+  </div>
+</main>
+<script>
+  // Read aloud: the page text is turned into speech on the server (gTTS) in the rider's profile
+  // language, and played here. Pause, Resume and Replay control the audio.
+  var RC = {
+    currency: '{{ spoken_currency|escapejs }}',
+    text: '',
+    audioUrl: '',
+    audio: null,
+    csrf: '{{ csrf_token }}',
+    speakUrl: '{% url "speak" %}',
+    labels: { pause: '{{ lbl_pause|escapejs }}', resume: '{{ lbl_resume|escapejs }}' },
+    messages: { loading: '{{ lbl_loading|escapejs }}', error: '{{ lbl_error|escapejs }}' }
+  };
+
+  function rcNotice(message) {
+    var box = document.getElementById('rc-notice');
+    box.textContent = message || '';
+    box.hidden = !message;
+  }
+
+  function rcSetState(state) {
+    // state: 'idle' | 'loading' | 'speaking' | 'paused'
+    var read = document.getElementById('rc-read');
+    var pause = document.getElementById('rc-pause');
+    var replay = document.getElementById('rc-replay');
+    read.disabled = (state === 'loading');
+    pause.disabled = (state === 'idle' || state === 'loading');
+    replay.disabled = (!RC.audioUrl || state === 'loading');
+    pause.textContent = (state === 'paused') ? '▶ ' + RC.labels.resume : '⏸ ' + RC.labels.pause;
+  }
+
+  function rcStopAudio() {
+    if (RC.audio) { RC.audio.pause(); RC.audio = null; }
+  }
+
+  function rcPlay() {
+    rcStopAudio();
+    RC.audio = new Audio(RC.audioUrl);
+    RC.audio.onended = function () { rcSetState('idle'); };
+    RC.audio.onerror = function () { rcNotice(RC.messages.error); rcSetState('idle'); };
+    RC.audio.play().then(function () {
+      rcSetState('speaking');
+    }).catch(function () {
+      rcNotice(RC.messages.error);
+      rcSetState('idle');
+    });
+  }
+
+  function readPage() {
+    // Speak "Rs." as the currency word in the rider's language, not as letters.
+    var text = (document.getElementById('page-text').innerText || '')
+      .replace(/\s+/g, ' ')
+      .replace(/Rs\./g, RC.currency)
+      .slice(0, 3000);
+    RC.text = text;
+    rcStopAudio();
+    rcNotice(RC.messages.loading);
+    rcSetState('loading');
+    var body = new URLSearchParams();
+    body.append('text', text);
+    body.append('csrfmiddlewaretoken', RC.csrf);
+    fetch(RC.speakUrl, { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (response) {
+        if (!response.ok) { throw new Error('speech ' + response.status); }
+        return response.blob();
+      })
+      .then(function (blob) {
+        if (RC.audioUrl) { URL.revokeObjectURL(RC.audioUrl); }
+        RC.audioUrl = URL.createObjectURL(blob);
+        rcNotice('');
+        rcPlay();
+      })
+      .catch(function () {
+        rcNotice(RC.messages.error);
+        rcSetState('idle');
+      });
+  }
+
+  function rcPauseResume() {
+    if (!RC.audio) { return; }
+    if (RC.audio.paused) { RC.audio.play(); rcSetState('speaking'); }
+    else { RC.audio.pause(); rcSetState('paused'); }
+  }
+
+  function rcReplay() {
+    if (!RC.audioUrl) { return; }
+    rcNotice('');
+    rcPlay();
+  }
+
+  rcSetState('idle');
+</script>
+</body>
+</html>

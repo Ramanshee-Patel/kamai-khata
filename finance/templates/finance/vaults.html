@@ -1,0 +1,51 @@
+{% extends "finance/base.html" %}
+{% load rc_i18n %}
+{% block title %}{% t "Vaults" %} · RiderCash{% endblock %}
+{% block content %}
+<h1>{% t "Your vaults" %}</h1>
+<p class="muted">{% t "Balances update automatically when you add, change or remove entries." %}</p>
+<div class="grid">
+{% for row in rows %}
+  {% if row.key == "goals" %}<a class="card bucket vault-link" href="{% url 'goals' %}">{% else %}<div class="card bucket">{% endif %}
+    <div class="muted">{% t row.label %}{% if row.key == "goals" %} <span aria-hidden="true">&rarr;</span>{% endif %}</div>
+    <div style="font-size:1.5rem;font-weight:700">Rs. {{ row.balance }}</div>
+    {% if row.share %}<div class="muted">{% t "{share}% of each strong-week surplus" share=row.share|floatformat:"-1" %}</div>{% endif %}
+    {% if row.key == "goals" %}
+      <div class="muted">{% t "Available Rs. {available} · In goals Rs. {in_goals}" available=row.available in_goals=row.in_goals %}</div>
+      {% for g in row.goals %}
+        <div class="row muted"><span>{{ g.name }}</span><span>Rs. {{ g.saved_amount }} {% t "of" %} {{ g.target_amount }}</span></div>
+      {% empty %}
+        <div class="muted">{% t "No goals yet." %}</div>
+      {% endfor %}
+    {% endif %}
+  {% if row.key == "goals" %}</a>{% else %}</div>{% endif %}
+{% endfor %}
+</div>
+
+<div class="card">
+  <h2>{% t "Move money between vaults" %}</h2>
+  <p class="muted">{% t "Use this after a week is complete to send savings to another vault or to the Goals pool. Vault balances change straight away." %}</p>
+  <form method="post" action="{% url 'vault_move' %}" class="stack">{% csrf_token %}
+    <div class="grid">
+      <label>{% t "From" %}
+        <select name="source">{% for key, label in choices %}<option value="{{ key }}">{% t label %}</option>{% endfor %}</select></label>
+      <label>{% t "To" %}
+        <select name="destination">{% for key, label in choices %}<option value="{{ key }}" {% if forloop.counter == 2 %}selected{% endif %}>{% t label %}</option>{% endfor %}</select></label>
+      <label>{% t "Amount (Rs.)" %} <input type="number" step="0.01" min="0.01" name="amount" required></label>
+    </div>
+    <div class="actions"><button class="btn primary" type="submit">{% t "Move money" %}</button></div>
+  </form>
+  <p class="muted">{% t "To put money into a specific goal, use the Goals page." %}</p>
+</div>
+
+<div class="card">
+  <h2>{% t "Recent moves" %}</h2>
+  {% for when, text in transfers %}
+    <div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">
+      <span>{{ text }}</span><span class="muted">{% ldate when "j M, H:i" %}</span>
+    </div>
+  {% empty %}
+    <p class="muted">{% t "No moves yet." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

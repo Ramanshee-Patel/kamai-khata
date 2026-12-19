@@ -1,0 +1,18 @@
+{% extends "finance/base.html" %}
+{% load rc_i18n %}
+{% block title %}{% t "Sign up" %} · RiderCash{% endblock %}
+{% block content %}
+<div class="card auth">
+  <h1>{% t "Create your account" %}</h1>
+  <p class="muted">{% t "Your savings, expenses and goals are private to your account." %}</p>
+  <form method="post" class="stack">{% csrf_token %}
+    {% for field in form %}
+      <label>{% t field.label %} {{ field }}</label>
+      {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      {% if field.help_text %}<p class="muted">{{ field.help_text|safe }}</p>{% endif %}
+    {% endfor %}
+    <div class="actions"><button class="btn primary" type="submit">{% t "Sign up" %}</button></div>
+  </form>
+  <p class="muted">{% t "Already have an account?" %} <a href="{% url 'login' %}">{% t "Log in" %}</a></p>
+</div>
+{% endblock %}
