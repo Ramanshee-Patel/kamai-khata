@@ -162,7 +162,7 @@ manage.py
 
 ---
 
-## Known limitations
+## Future Enhancement
 
 - **Password reset** and **email verification** are not implemented yet. Email addresses are required but not checked for uniqueness.
 - **Single currency:** all amounts are in rupees ("Rs."). There is no multi-currency support.
