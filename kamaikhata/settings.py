@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-ds&yj5ocf*k8)-&5_y#!z+=)m$_7-j(5iamg5%dv557g$oq@5m
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["kamai-khata.vercel.app","kamai-khata-git-main-ramanshee-5499.vercel.app","kamai-khata-4yfhdlv6n-ramanshee-5499.vercel.app"]
 
 
 # Application definition
