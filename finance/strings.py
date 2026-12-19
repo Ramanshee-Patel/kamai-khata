@@ -174,7 +174,7 @@ _PAIRS = {
     "Remove": ("हटाएँ", "કાઢો"),
     "Remove this goal? Its saved money goes back to the pool.": (
         "यह गोल हटाएँ? इसका जमा पैसा पूल में वापस चला जाएगा।", "આ ગોલ કાઢવો છે? તેના બચેલા પૈસા પૂલમાં પાછા જશે."),
-    "RiderCash alert": ("RiderCash अलर्ट", "RiderCash ચેતવણી"),
+    "KamaiKhata alert": ("KamaiKhata अलर्ट", "KamaiKhata ચેતવણી"),
     "Rs. {amount} from {source} to {target}": ("{source} से {target} में Rs. {amount}", "{source} માંથી {target} માં Rs. {amount}"),
     "Save changes": ("बदलाव सेव करें", "ફેરફારો સાચવો"),
     "Save goal": ("गोल सेव करें", "ગોલ સાચવો"),

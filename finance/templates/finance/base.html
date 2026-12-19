@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}RiderCash{% endblock %}</title>
+  <title>{% block title %}KamaiKhata{% endblock %}</title>
   <style>
     :root {
       --bg: #f4f6fb; --surface: #ffffff; --ink: #1d2433; --muted: #6b7385; --line: #e3e7f0;
@@ -104,7 +104,7 @@
 <body>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">RiderCash</a>
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">KamaiKhata</a>
     {% if user.is_authenticated %}
     <nav class="links">
       <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% t "Pulse" %}</a>

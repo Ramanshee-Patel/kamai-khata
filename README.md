@@ -1,6 +1,6 @@
-# RiderCash
+# KamaiKhata
 
-RiderCash is a money-management web app for delivery riders. A rider records weekly income and expenses day by day, and the app turns each week into a plan: save the surplus into vaults (Emergency, Savings, Goals, Travel), or cover a shortfall from the vaults. Riders can set up goals, move money between vaults, and see their history. The app works in English, Hindi, and Gujarati, and it can read each page aloud in the rider's language.
+KamaiKhata is a money-management web app for delivery riders. A rider records weekly income and expenses day by day, and the app turns each week into a plan: save the surplus into vaults (Emergency, Savings, Goals, Travel), or cover a shortfall from the vaults. Riders can set up goals, move money between vaults, and see their history. The app works in English, Hindi, and Gujarati, and it can read each page aloud in the rider's language.
 
 Built with Django 6.1 and SQLite.
 
@@ -124,7 +124,7 @@ Once you accept a week, the app keeps the vaults in step with the entries:
 ## Project layout
 
 ```
-ridercash/                 Django project settings and root URLs
+kamaikhata/                 Django project settings and root URLs
 finance/
   models.py                RiderProfile, Bucket, WeeklyRecord, DailyEntry, Goal,
                            Notification, VaultTransfer
@@ -151,7 +151,7 @@ manage.py
 
 ## Settings you must change before going live
 
-`ridercash/settings.py` is set up for local development. Before deploying:
+`kamaikhata/settings.py` is set up for local development. Before deploying:
 
 - **`SECRET_KEY`:** replace the development key with a long random value, and load it from an environment variable.
 - **`DEBUG`:** set to `False`.

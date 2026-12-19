@@ -10,7 +10,7 @@ def notify(user, message, goal=None):
     Notification.objects.create(user=user, message=message, goal=goal)
     if user.email:
         send_mail(
-            subject=translate("RiderCash alert", lang_for_user(user)),
+            subject=translate("KamaiKhata alert", lang_for_user(user)),
             message=message,
             from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
             recipient_list=[user.email],
