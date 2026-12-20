@@ -28,6 +28,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = [h for h in os.environ.get('ALLOWED_HOSTS', '.up.railway.app,.railway.app,localhost,127.0.0.1').split(',') if h]
 
+# Railway terminates TLS at its proxy; trust its forwarded scheme and domains for CSRF
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('CSRF_TRUSTED_ORIGINS', 'https://*.up.railway.app,https://*.railway.app').split(',') if o]
+
 
 # Application definition
 
